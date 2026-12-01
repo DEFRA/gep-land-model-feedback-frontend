@@ -3,6 +3,7 @@ import { listDatasets } from '#/server/common/services/geonetwork/client.js'
 import { nextPage } from '../navigation.js'
 import { datasetSchema } from './schema.js'
 import { buildDatasetViewModel } from './view-model.js'
+import { noneOfTheAbove } from './constants.js'
 
 const DATASET_TEMPLATE = 'report-issue/data/index'
 
@@ -48,7 +49,9 @@ export const datasetPostController = {
     }
     const { dataset, datasetOtherId } = request.payload
     let selected
-    if (dataset === 'other') {
+    if (dataset === 'other' && datasetOtherId === noneOfTheAbove.id) {
+      selected = noneOfTheAbove
+    } else if (dataset === 'other') {
       let datasets
       try {
         datasets = await listDatasets()

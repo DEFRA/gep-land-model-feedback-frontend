@@ -12,3 +12,4 @@ export const attributeOptions = [
   { value: 'protected-areas', text: 'Protected areas' },
   { value: 'soils', text: 'Soils' }
 ]
+export const noneOfTheAbove = { id: 'none-of-the-above', title: 'None of the above' }

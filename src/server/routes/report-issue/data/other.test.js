@@ -25,7 +25,16 @@ test('reveals a GOV.UK select populated with catalogue IDs and names', async () 
   expect($('#dataset-2').attr('data-aria-controls')).toBe('conditional-dataset-2')
   expect($('#conditional-dataset-2').hasClass('govuk-radios__conditional--hidden')).toBe(true)
   expect($('#dataset-other').hasClass('govuk-select')).toBe(true)
-  expect($('#dataset-other option').map((_, el) => [[$(el).val(), $(el).text()]]).get()).toEqual([['', 'Select a dataset'], ['woodland-id', 'Ancient woodland'], ['flood-id', 'Flood risk areas']])
+  expect($('#dataset-other option').map((_, el) => [[$(el).val(), $(el).text()]]).get()).toEqual([['', 'Select a dataset'], ['woodland-id', 'Ancient woodland'], ['flood-id', 'Flood risk areas'], ['none-of-the-above', 'None of the above']])
+})
+
+test('accepts and restores None of the above even when the catalogue is unavailable', async () => {
+  await start()
+  listDatasets.mockRejectedValue(new Error('Catalogue unavailable'))
+  const selected = await submit(path, { dataset: 'other', datasetOtherId: 'none-of-the-above' })
+  expect(selected.headers.location).toBe('/report-issue/description')
+  expect(selected.request.yar.get('datasetOtherTitle')).toBe('None of the above')
+  expect(load((await visit(path)).payload)('#dataset-other').val()).toBe('none-of-the-above')
 })
 
 test.each([undefined, '', ['woodland-id', 'flood-id'], 'unknown-id'])('rejects missing, forged or unavailable dataset IDs: %j', async datasetOtherId => {
