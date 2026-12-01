@@ -1,9 +1,10 @@
-import neostandard from 'neostandard'
+import { globalIgnores } from 'eslint/config'
+import { neostandard, resolveIgnoresFromGitignore } from 'neostandard'
 
 export default [
+  globalIgnores(resolveIgnoresFromGitignore()),
   ...neostandard({
     env: ['node', 'vitest'],
-    ignores: [...neostandard.resolveIgnoresFromGitignore()],
     noJsx: true
   }),
   {
