@@ -51,7 +51,8 @@ export const datasetPostController = {
     let selected
     if (dataset === 'other' && datasetOtherId === noneOfTheAbove.id) {
       selected = noneOfTheAbove
-    } else if (dataset === 'other') {
+    }
+    if (dataset === 'other' && datasetOtherId !== noneOfTheAbove.id) {
       let datasets
       try {
         datasets = await listDatasets()
