@@ -1,6 +1,6 @@
 import { getChangeNavigation } from '../navigation.js'
 import { buildFormPage } from '../helpers/form-errors.js'
-import { locationOptions, attributeOptions } from './constants.js'
+import { locationOptions, attributeOptions, noneOfTheAbove } from './constants.js'
 
 const datasetQuestion = 'Which dataset is the issue within?'
 const locationQuestion = 'Enter the location of the issue'
@@ -19,6 +19,7 @@ export function buildDatasetViewModel (request, values, datasets, errorField, ca
     dataset: values.dataset,
     datasetOtherId: typeof values.datasetOtherId === 'string' ? values.datasetOtherId : '',
     datasets: datasets.map(({ id, title }) => ({ value: id, text: title })),
+    noneOfTheAbove: { value: noneOfTheAbove.id, text: noneOfTheAbove.title },
     catalogueError,
     datasetError: errorField === 'dataset' ? { text } : undefined,
     otherError: errorField === 'datasetOtherId' ? { text } : undefined
