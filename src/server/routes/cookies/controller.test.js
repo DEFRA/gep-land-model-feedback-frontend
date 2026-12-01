@@ -67,7 +67,7 @@ describe('Cookies route', () => {
     const $ = cheerio.load(response.payload)
 
     expect($('title').text()).toContain('Cookies')
-    expect($('title').text()).toContain('Defra Group Land Model Issue Reporting')
+    expect($('title').text()).toContain('ATLAS - Issue Reporting')
   })
 
   test('GET /cookies shows analytics radio buttons', async () => {
