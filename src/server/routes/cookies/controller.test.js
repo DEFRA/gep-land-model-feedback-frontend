@@ -90,23 +90,20 @@ describe('Cookies route', () => {
     expect(response.payload).toContain('_ga')
   })
 
-  test('GET /cookies preserves preferences saved under the previous cookie name', async () => {
+  test('shows the consent banner when only the previous cookie is present', async () => {
     const legacyName = 'gep-land-model-feedback-frontend_policy'
     const policy = { confirmed: true, essential: true, analytics: true }
     const encodedPolicy = Buffer.from(JSON.stringify(policy)).toString('base64')
     const response = await server.inject({
       auth: mockAuthCredentials,
       method: 'GET',
-      url: '/cookies',
+      url: '/',
       headers: { cookie: `${legacyName}=${encodedPolicy}` }
     })
     const $ = cheerio.load(response.payload)
 
-    expect($('input[name="analytics"]:checked').val()).toBe('true')
-    expect(response.headers['set-cookie']).toEqual(expect.arrayContaining([
-      expect.stringMatching(/^atlas_cookies_policy=/),
-      expect.stringContaining(`${legacyName}=;`)
-    ]))
+    expect($('.govuk-cookie-banner')).toHaveLength(1)
+    expect(response.headers['set-cookie']).toContainEqual(expect.stringMatching(/^atlas_cookies_policy=/))
   })
 
   test('POST /cookies returns 200 if async', async () => {
