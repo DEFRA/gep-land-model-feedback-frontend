@@ -325,7 +325,7 @@ export const config = convict({
     name: {
       doc: 'Name of cookie that stores the user consent preference',
       format: String,
-      default: `${encodeURIComponent('gep-land-model-feedback-frontend')}_policy`
+      default: 'atlas_cookies_policy'
     },
     policy: {
       ignoreErrors: {

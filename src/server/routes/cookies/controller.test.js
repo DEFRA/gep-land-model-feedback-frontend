@@ -2,7 +2,6 @@ import { mockAuthCredentials } from '#/server/common/test-helpers/auth.js'
 import { describe, beforeAll, afterAll, test, expect } from 'vitest'
 import { cookiesModel } from '#/server/routes/cookies/controller.js'
 import * as cheerio from 'cheerio'
-import { config } from '#/config/config.js'
 
 describe('cookiesModel', () => {
   test('returns analytics radios with no checked when no policy', () => {
@@ -68,6 +67,9 @@ describe('Cookies route', () => {
 
     expect($('title').text()).toContain('Cookies')
     expect($('title').text()).toContain('ATLAS - Issue Reporting')
+    expect($('.govuk-breadcrumbs a').text().trim()).toBe('Home')
+    expect($('.govuk-breadcrumbs a').attr('href')).toBe('/')
+    expect($('.govuk-breadcrumbs__list-item').last().text().trim()).toBe('Cookies')
   })
 
   test('GET /cookies shows analytics radio buttons', async () => {
@@ -82,8 +84,26 @@ describe('Cookies route', () => {
     const $ = cheerio.load(response.payload)
 
     expect($('.govuk-table').length).toBe(2)
-    expect(response.payload).toContain(config.get('cookieConsent.name'))
+    const cells = $('.govuk-table').first().find('tbody tr').first().find('td')
+    expect(cells.first().text()).toBe('atlas_cookies_policy')
+    expect(cells.last().text()).toBe('12 months')
     expect(response.payload).toContain('_ga')
+  })
+
+  test('shows the consent banner when only the previous cookie is present', async () => {
+    const legacyName = 'gep-land-model-feedback-frontend_policy'
+    const policy = { confirmed: true, essential: true, analytics: true }
+    const encodedPolicy = Buffer.from(JSON.stringify(policy)).toString('base64')
+    const response = await server.inject({
+      auth: mockAuthCredentials,
+      method: 'GET',
+      url: '/',
+      headers: { cookie: `${legacyName}=${encodedPolicy}` }
+    })
+    const $ = cheerio.load(response.payload)
+
+    expect($('.govuk-cookie-banner')).toHaveLength(1)
+    expect(response.headers['set-cookie']).toContainEqual(expect.stringMatching(/^atlas_cookies_policy=/))
   })
 
   test('POST /cookies returns 200 if async', async () => {
