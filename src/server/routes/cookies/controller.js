@@ -4,6 +4,7 @@ import { isSafeRedirect } from '#/server/common/helpers/is-safe-redirect.js'
 import { updatePolicy } from '#/server/common/helpers/cookie-policy-manager.js'
 
 const MAX_RETURN_URL_LENGTH = 2000
+const pageTitle = 'Cookies'
 
 export const cookiePolicyController = {
   method: 'GET',
@@ -17,7 +18,11 @@ export const cookiePolicyController = {
   },
   handler: function (request, h) {
     return h.view('cookies/policy', {
-      pageTitle: 'Cookies',
+      pageTitle,
+      breadcrumbs: [
+        { text: 'Home', href: '/' },
+        { text: pageTitle }
+      ],
       hideCookieBanner: true,
       ...cookiesModel(
         request.query.updated,

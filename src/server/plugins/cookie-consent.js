@@ -22,6 +22,8 @@ import http2 from 'node:http2'
 import { config } from '#/config/config.js'
 import {
   getCurrentPolicy,
+  legacyCookieName,
+  migratePolicy,
   removeAnalytics
 } from '#/server/common/helpers/cookie-policy-manager.js'
 
@@ -37,6 +39,12 @@ export const cookieConsent = {
       // Register the consent cookie with Hapi so it knows how to
       // encode/decode it automatically.
       server.state(cookieNamePolicy, cookiePolicy)
+      server.state(legacyCookieName, cookiePolicy)
+
+      server.ext('onPreHandler', (request, h) => {
+        migratePolicy(request, h)
+        return h.continue
+      })
 
       server.ext('onPreResponse', (request, h) => {
         const statusCode = request.response.statusCode
