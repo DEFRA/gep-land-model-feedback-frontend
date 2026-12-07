@@ -55,7 +55,7 @@ function retryDelay (error, attempt) {
  * @param {import('pino').Logger} logger
  * @returns {Promise<{id: string, recipient: string}>}
  */
-export async function sendEmail ({ recipient, reference, personalisation, recipientType = 'support' }, logger) {
+export async function sendEmail ({ recipient, reference, personalisation, templateId, recipientType = 'support' }, logger) {
   const settings = config.get('notify')
   const audience = recipientType === 'submitter' ? 'submitter' : 'support'
   const context = { reference, recipientType: audience }
@@ -63,7 +63,7 @@ export async function sendEmail ({ recipient, reference, personalisation, recipi
   const client = createNotifyClient(settings, recipient, context, logger)
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const response = await logExternalCall('GOV.UK Notify', operation, () => client.sendEmail(settings.templateId, recipient, {
+      const response = await logExternalCall('GOV.UK Notify', operation, () => client.sendEmail(templateId, recipient, {
         personalisation,
         reference
       }))
@@ -87,7 +87,7 @@ export async function sendEmail ({ recipient, reference, personalisation, recipi
 }
 
 function createNotifyClient (settings, recipient, context, logger) {
-  if (!settings.apiKey || !settings.templateId || !recipient) {
+  if (!settings.apiKey || !settings.mailboxTemplateId || !settings.submitterTemplateId || !recipient) {
     logger.warn({ ...context, failureReason: 'configuration' }, 'Issue email is not configured')
     throw new Error('Issue email is not configured')
   }

@@ -70,11 +70,17 @@ export const config = convict({
       default: '',
       env: 'GOV_UK_NOTIFY_API_KEY'
     },
-    templateId: {
+    mailboxTemplateId: {
       doc: 'GOV.UK Notify email template ID; required when submitting an issue',
       format: 'optional-uuid',
       default: '',
-      env: 'GOV_UK_NOTIFY_TEMPLATE_ID'
+      env: 'GOV_UK_NOTIFY_MAILBOX_TEMPLATE_ID'
+    },
+    submitterTemplateId: {
+      doc: 'GOV.UK Notify email template ID; required when submitting an issue',
+      format: 'optional-uuid',
+      default: '',
+      env: 'GOV_UK_NOTIFY_SUBMITTER_TEMPLATE_ID'
     },
     emailSubject: {
       doc: 'Issue report email subject prefix; the reference number is appended',
