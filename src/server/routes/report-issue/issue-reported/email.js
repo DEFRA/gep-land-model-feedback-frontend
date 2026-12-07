@@ -15,7 +15,7 @@ export async function sendIssueEmail (report, rows, logger, onAccepted = async (
   }
   // Retain acceptance if the second send fails, so a retry only sends the copy.
   if (!report.notification) {
-    report.notification = await sendEmail({ recipient: config.get('supportMailboxAddress'), reference: report.id, personalisation }, logger)
+    report.notification = await sendEmail({ recipient: config.get('supportMailboxAddress'), reference: report.id, personalisation, templateId: settings.mailboxTemplateId }, logger)
     await onAccepted()
   }
   if (report.answers.submitterEmail && !report.notification.submitterCopy) {
@@ -24,7 +24,8 @@ export async function sendIssueEmail (report, rows, logger, onAccepted = async (
       recipient: report.answers.submitterEmail,
       reference: report.id,
       recipientType: 'submitter',
-      personalisation: submitterPersonalisation
+      personalisation: submitterPersonalisation,
+      templateId: settings.submitterTemplateId
     }, logger)
     await onAccepted()
   }

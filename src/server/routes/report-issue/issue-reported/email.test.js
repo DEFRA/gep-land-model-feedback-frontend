@@ -24,7 +24,8 @@ beforeEach(() => {
   config.set('notify', {
     // Generate synthetic credentials for the SDK; all HTTP requests are mocked.
     apiKey: ['test', randomUUID(), randomUUID()].join('-'),
-    templateId: '33333333-3333-4333-8333-333333333333',
+    mailboxTemplateId: '33333333-3333-4333-8333-333333333333',
+    submitterTemplateId: '11111111-2222-4111-8888-111111111111',
     emailSubject: 'New ATLAS report'
   })
   config.set('supportMailboxAddress', 'support@example.com')
@@ -43,7 +44,7 @@ test('uses the Notify SDK to send the reference, exact answer text and authentic
     method: 'post',
     url: 'https://api.notifications.service.gov.uk/v2/notifications/email',
     data: {
-      template_id: config.get('notify.templateId'),
+      template_id: config.get('notify.mailboxTemplateId'),
       email_address: 'support@example.com',
       reference: report.id,
       personalisation: {
@@ -53,7 +54,7 @@ test('uses the Notify SDK to send the reference, exact answer text and authentic
         answers: `## Issue type\nData issue\n\n## Description\nFirst line\nSecond line\n\n## Files\n${fileLinks.join('\n')}`,
         include_file_downloads: 'no',
         file_downloads: ''
-      }
+      },
     }
   })
   expect(JSON.stringify(transport.mock.calls[0][0].data)).not.toContain('private-key')
@@ -142,7 +143,7 @@ test('returns control without retrying before a long Retry-After expires', async
   expect(delay).not.toHaveBeenCalled()
 })
 
-test.each(['apiKey', 'templateId', 'recipient'])('requires %s before sending', async field => {
+test.each(['apiKey', 'mailboxTemplateId', 'submitterTemplateId', 'recipient'])('requires %s before sending', async field => {
   if (field === 'recipient') {
     config.set('supportMailboxAddress', null)
   } else {
@@ -173,7 +174,7 @@ test('uses linked filenames for support and plain filenames for the submitter in
   await sendIssueEmail(report, rows, logger)
   const [support, copy] = transport.mock.calls.map(([options]) => options.data)
   expect(copy).toEqual({
-    template_id: config.get('notify.templateId'),
+    template_id: config.get('notify.submitterTemplateId'),
     email_address: report.answers.submitterEmail,
     reference: report.id,
     personalisation: {
