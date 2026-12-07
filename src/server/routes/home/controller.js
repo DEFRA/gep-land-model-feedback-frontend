@@ -1,4 +1,5 @@
 import { getChangeNavigation, nextPage } from '../report-issue/navigation.js'
+import { clearSubsequentAnswers } from '../report-issue/helpers/report-session.js'
 import Joi from 'joi'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 
@@ -65,7 +66,15 @@ export const issueTypeController = {
     }
   },
   handler (request, h) {
-    request.yar.set('issueType', request.payload.issueType)
-    return h.redirect(nextPage(request, `/report-issue/${request.payload.issueType}`)).code(statusCodes.seeOther)
+    const { issueType } = request.payload
+    const nextQuestionPath = `/report-issue/${issueType}`
+
+    if (issueType === request.yar.get('issueType')) {
+      return h.redirect(nextPage(request, nextQuestionPath)).code(statusCodes.seeOther)
+    }
+
+    clearSubsequentAnswers(request)
+    request.yar.set('issueType', issueType)
+    return h.redirect(nextQuestionPath).code(statusCodes.seeOther)
   }
 }
