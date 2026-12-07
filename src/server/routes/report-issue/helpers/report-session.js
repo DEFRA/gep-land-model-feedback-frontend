@@ -7,8 +7,8 @@ export const confirmationPath = '/report-issue/issue-reported'
 
 const JOURNEY_SESSION_KEY = 'reportJourney'
 
-const answerKeys = [
-  'issueType', 'dataset', 'datasetOtherId', 'datasetOtherTitle', 'issueLocation',
+const subsequentAnswerKeys = [
+  'dataset', 'datasetOtherId', 'datasetOtherTitle', 'issueLocation',
   'incorrectAttributes', 'technicalArea', 'technicalOther', 'issueWhere',
   'issueDescription', 'evidenceFiles', 'evidenceUpload'
 ]
@@ -17,11 +17,16 @@ export function isSubmissionComplete (report) {
   return Boolean(report?.completed || (report?.notification && report.answers && (!report.answers.submitterEmail || report.notification.submitterCopy)))
 }
 
-function clearAnswers (request) {
-  for (const key of answerKeys) {
+export function clearSubsequentAnswers (request) {
+  for (const key of subsequentAnswerKeys) {
     request.yar.clear(key)
   }
   request.yar.flash('evidenceErrors')
+}
+
+function clearAnswers (request) {
+  request.yar.clear('issueType')
+  clearSubsequentAnswers(request)
 }
 
 export function ensureReportJourney (request) {

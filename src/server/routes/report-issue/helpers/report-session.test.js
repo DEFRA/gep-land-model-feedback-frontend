@@ -1,4 +1,4 @@
-import { completeReport, ensureReportJourney, isSubmissionComplete, startReport } from './report-session.js'
+import { clearSubsequentAnswers, completeReport, ensureReportJourney, isSubmissionComplete, startReport } from './report-session.js'
 
 function session (values = {}) {
   const store = new Map(Object.entries(values))
@@ -27,6 +27,31 @@ test('completion retains notification recipients while removing answers and uplo
   }
   expect(request.yar.get('reportedIssue')).toEqual({ id: 'report-id', reference: 'ABC123', completed: true, notification: { id: 'notify-id', recipient: 'support@example.com', submitterCopy: { id: 'copy-id', recipient: 'reporter@example.com' } } })
   expect(request.yar.get('reportJourney')).toEqual({ id: 'journey-one', completed: true })
+  expect(request.yar.get('oidc-auth')).toEqual({ verifier: 'login-session' })
+  expect(request.yar.flash).toHaveBeenCalledWith('evidenceErrors')
+})
+
+test('clearing subsequent answers keeps the issue type, journey and sign-in', () => {
+  const subsequentAnswers = {
+    dataset: 'other',
+    datasetOtherId: 'id',
+    datasetOtherTitle: 'Title',
+    issueLocation: { gridReference: 'SK1481' },
+    incorrectAttributes: ['soils'],
+    technicalArea: 'other',
+    technicalOther: 'Previous technical answer',
+    issueWhere: 'Near the village',
+    issueDescription: 'Previous description',
+    evidenceFiles: [{ filename: 'evidence.pdf' }],
+    evidenceUpload: { token: 'upload-token' }
+  }
+  const request = session({ ...subsequentAnswers, issueType: 'technical', 'oidc-auth': { verifier: 'login-session' }, reportJourney: { id: 'journey-one', completed: false } })
+  clearSubsequentAnswers(request)
+  for (const key of Object.keys(subsequentAnswers)) {
+    expect(request.store.has(key)).toBe(false)
+  }
+  expect(request.yar.get('issueType')).toBe('technical')
+  expect(request.yar.get('reportJourney')).toEqual({ id: 'journey-one', completed: false })
   expect(request.yar.get('oidc-auth')).toEqual({ verifier: 'login-session' })
   expect(request.yar.flash).toHaveBeenCalledWith('evidenceErrors')
 })

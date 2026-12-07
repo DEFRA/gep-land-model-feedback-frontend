@@ -22,8 +22,7 @@ beforeEach(() => { client = createJourneyClient(server) })
 const visit = (...args) => client.visit(...args)
 const submit = (...args) => client.submit(...args)
 
-async function start (issueType = 'data', location = { locationType: 'grid', gridReference: 'SK1481' }) {
-  await submit('/', { issueType })
+async function answerBranch (issueType, location = { locationType: 'grid', gridReference: 'SK1481' }) {
   if (issueType === 'data') {
     await submit('/report-issue/data', { dataset: 'land-model' })
     await submit('/report-issue/data/location', location)
@@ -31,6 +30,11 @@ async function start (issueType = 'data', location = { locationType: 'grid', gri
   } else {
     await submit('/report-issue/technical', { technicalArea: 'map-viewer' })
   }
+}
+
+async function start (issueType = 'data', location) {
+  await submit('/', { issueType })
+  await answerBranch(issueType, location)
   await submit('/report-issue/description', { issueDescription: 'First line\nSecond line' })
   return visit(reviewPath)
 }
@@ -133,18 +137,40 @@ test('Change Files returns to review without posting or persisting file contents
   expect(rows(await visit(reviewPath)).Files).toBe('No files added')
 })
 
-test('changing issue type prompts for missing answers rather than showing incomplete or stale branch rows', async () => {
-  await start('technical')
-  await submit(changing('/'), { issueType: 'data' })
-  expect((await visit(reviewPath)).headers.location).toBe('/report-issue/data')
-  await submit('/report-issue/data', { dataset: 'land-model' })
-  expect((await visit(reviewPath)).headers.location).toBe('/report-issue/data/location')
-  await submit('/report-issue/data/location', { locationType: 'grid', gridReference: 'SK1481' })
-  expect((await visit(reviewPath)).headers.location).toBe('/report-issue/data/attributes')
-  await submit('/report-issue/data/attributes', { attributes: 'soils' })
-  const response = await visit(reviewPath)
-  expect(rows(response)['Incorrect attributes']).toBe('Soils')
-  expect(Object.keys(rows(response))).not.toContain('Relates to')
+test.each([['data', 'technical'], ['technical', 'data']])('changing issue type from %s to %s removes all subsequent answers', async (from, to) => {
+  await start(from)
+  const change = await submit(changing('/'), { issueType: to })
+  expect(change.statusCode).toBe(303)
+  expect(change.headers.location).toBe(`/report-issue/${to}`)
+
+  const branch = load((await visit(`/report-issue/${to}`)).payload)
+  expect(branch('input[type="radio"]:checked')).toHaveLength(0)
+  expect(branch('.govuk-back-link').attr('href')).toBe('/')
+  expect((await visit('/report-issue/description')).headers.location).toBe(`/report-issue/${to}`)
+
+  await answerBranch(to)
+  const description = load((await visit('/report-issue/description')).payload)
+  expect(description('textarea[name="issueDescription"]').text().trim()).toBe('')
+  await submit('/report-issue/description', { issueDescription: 'New description' })
+  const review = rows(await visit(reviewPath))
+  expect(Object.keys(review)).toEqual(to === 'data'
+    ? ['Issue type', 'Location ID', 'Incorrect attributes', 'Description', 'Files']
+    : ['Issue type', 'Relates to', 'Description', 'Files'])
+  expect(review.Description).toBe('New description')
+  expect(review.Files).toBe('No files added')
+
+  await submit('/', { issueType: from })
+  const previousBranch = load((await visit(`/report-issue/${from}`)).payload)
+  expect(previousBranch('input[type="radio"]:checked')).toHaveLength(0)
+  expect((await visit(reviewPath)).headers.location).toBe(`/report-issue/${from}`)
+})
+
+test('reselecting the same issue type returns to review with every answer kept', async () => {
+  const before = rows(await start('data'))
+  const response = await submit(changing('/'), { issueType: 'data' })
+  expect(response.statusCode).toBe(303)
+  expect(response.headers.location).toBe(reviewPath)
+  expect(rows(await visit(reviewPath))).toEqual(before)
 })
 
 test('review cannot be opened without the required answers', async () => {
