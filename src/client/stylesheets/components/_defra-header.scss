@@ -108,13 +108,13 @@
 // Responsive header styles
 @media (max-width: 768px) {
   .defra-header__inner {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
 
   .defra-header__service-name {
     font-size: 18px;
-    justify-self: start;
+    text-align: center;
   }
 
   .defra-header__logo {
