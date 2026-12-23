@@ -1,6 +1,6 @@
 export const locationOptions = [
-  { value: 'grid', name: 'gridReference', id: 'grid-reference', text: 'Grid cell', label: 'Land model grid cell reference (British National Grid)', hint: 'For example, SK1481' },
-  { value: 'feature', name: 'featureReference', id: 'feature-reference', text: 'Feature', label: 'Land model feature reference (OSID)', hint: 'For example, 1e2f9011-ece7-4068-80ec-27e837259cf8' },
+  { value: 'grid', name: 'gridReference', id: 'grid-reference', text: 'Grid cell', label: 'Land Model grid cell reference (British National Grid)', hint: 'For example, SK1481' },
+  { value: 'feature', name: 'featureReference', id: 'feature-reference', text: 'Feature', label: 'Land Model feature reference (OSID)', hint: 'For example, 1e2f9011-ece7-4068-80ec-27e837259cf8' },
   { value: 'other', name: 'locationDescription', id: 'location-description', text: 'Other', label: 'Describe the location', hint: 'Enter as much information as possible to help us locate the issue' }
 ]
 
